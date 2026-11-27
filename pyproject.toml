@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "megadeal"
+version = "0.2.0"
+description = "A local, rules-based dashboard for public deals and freebies"
+requires-python = ">=3.11"
+dependencies = ["requests", "PyYAML", "fastapi", "uvicorn", "cryptography==45.0.7"]
+
+[project.scripts]
+megadeal = "megadeal.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["megadeal*"]
+
+[tool.setuptools.package-data]
+megadeal = ["data/*.yaml", "data/*.json", "data/*.toml", "data/verticals/*.json", "data/education/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

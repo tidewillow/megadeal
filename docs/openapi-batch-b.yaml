@@ -1,0 +1,47 @@
+openapi: 3.0.3
+info:
+  title: megadeal Batch B additive API
+  version: 0.2.0
+paths:
+  /api/verticals/{slug}:
+    get:
+      summary: Vertical items; ebooks use Gutendex-shaped filters and 32-item pages
+      parameters:
+        - {name: slug, in: path, required: true, schema: {type: string}}
+        - {name: copyright, in: query, schema: {type: string, enum: ['true', 'false', 'null']}}
+        - {name: languages, in: query, schema: {type: string}}
+        - {name: search, in: query, schema: {type: string}}
+        - {name: sort, in: query, schema: {type: string}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+      responses:
+        '200': {description: Items or count/next/previous/results for ebooks}
+        '404': {description: Unknown vertical}
+  /api/verticals/{slug}/items:
+    post:
+      summary: Explicit metadata import; disabled in read-only mode
+      responses:
+        '201': {description: Imported item}
+        '403': {description: Read-only mode}
+        '422': {description: Invalid record}
+  /api/catalog/changes.atom:
+    get:
+      summary: Added and updated catalog entries as Atom
+      responses:
+        '200': {description: Atom feed}
+  /api/estate:
+    get:
+      summary: Local weekly estate report, including unverified checks
+      responses:
+        '200': {description: Report}
+    post:
+      summary: Same-origin local inventory import, at most 200 domains
+      responses:
+        '201': {description: Inventory rows}
+        '403': {description: Read-only or origin/host rejected}
+  /api/estate/events:
+    get:
+      summary: Typed events after the supplied cursor
+      parameters:
+        - {name: cursor, in: query, schema: {type: integer, minimum: 0}}
+      responses:
+        '200': {description: New cursor and events}

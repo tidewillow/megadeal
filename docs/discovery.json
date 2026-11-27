@@ -1,0 +1,28 @@
+{
+  "name": "megadeal",
+  "version": "0.2.0",
+  "description": "Local public offers, recorded price evidence, and consent-gated watches",
+  "mcp": {
+    "transport": "stdio",
+    "protocol_version": "2024-11-05",
+    "endpoint": "stdio://megadeal",
+    "command": "python",
+    "args": ["-m", "megadeal", "--config", "config.yaml", "--mcp"],
+    "http_endpoint": null
+  },
+  "rest_base": "/api",
+  "default_origin": "http://127.0.0.1:8000",
+  "openapi": "docs/openapi.yaml",
+  "skill": "SKILL.md",
+  "llms": "llms.txt",
+  "atom": "/api/watches/{watch_id}/atom",
+  "sse": "/api/watches/{watch_id}/events",
+  "sse_mode": "one-shot snapshot, heartbeat, EOF; reconnect and deduplicate event ids",
+  "webhook": "/api/watches/{watch_id}/webhook-test",
+  "webhook_delivery": "poll-time new/retracted events and test delivery via existing configured notify targets and persistent deduplicated outbox",
+  "watch_validation": "/api/watches/validate",
+  "watch_consent": "matching validation_id plus explicit consent:true",
+  "token_economics": "docs/token-economics.md",
+  "unknown_prices": "unknown, never fabricated zero",
+  "authentication": "none; bind to loopback only"
+}

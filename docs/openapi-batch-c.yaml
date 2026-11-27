@@ -1,0 +1,62 @@
+openapi: 3.0.3
+info:
+  title: megadeal additive Batch C API
+  version: 0.3.0
+paths:
+  /api/community/top10:
+    get: {summary: Recorded community ranking, responses: {'200': {description: Top ten}}}
+  /api/coupons:
+    get: {summary: Vendor-published non-dead coupons, responses: {'200': {description: Coupon records}}}
+  /api/deals/{deal_id}/effort:
+    get: {summary: Estimated claim friction, responses: {'200': {description: Score and explanation}, '404': {description: Not found}}}
+  /api/deals/{deal_id}/chart.svg:
+    get: {summary: Recorded same-currency price chart, responses: {'200': {description: SVG}, '404': {description: Not found}}}
+  /api/ledger/savings:
+    get: {summary: Claimed value separated by currency, responses: {'200': {description: Savings}}}
+  /api/ledger/domains:
+    get: {summary: Local domain expiry ledger, responses: {'200': {description: Domains}}}
+  /api/ledger/reports:
+    get: {summary: Negative validity reports without reporter identifiers, responses: {'200': {description: Reports}}}
+  /api/ledger/needs-attention:
+    get: {summary: Deterministic expiry risk ordering, responses: {'200': {description: Entries}}}
+  /api/trials/calendar.ics:
+    get: {summary: Trial cancel-by calendar with 24h alarm, responses: {'200': {description: ICS}}}
+  /api/saved:
+    get: {summary: Local offline snapshots, responses: {'200': {description: Saved items}}}
+  /api/saved/{deal_id}:
+    post: {summary: Save a snapshot, responses: {'200': {description: Snapshot}, '404': {description: Not found}}}
+  /api/saved/{saved_id}:
+    delete: {summary: Remove saved snapshot, responses: {'200': {description: Removed}}}
+  /api/true-freebies:
+    get: {summary: Vendor-linked evidence-reviewed free offers, responses: {'200': {description: Eligible offers}}}
+  /api/alerts/not-sent:
+    get: {summary: Every skipped alert with a reason, responses: {'200': {description: Skips}}}
+  /api/deck:
+    get: {summary: Stored source and vertical columns, responses: {'200': {description: Deck columns}}}
+  /api/settings:
+    get: {summary: Nonsecret browser settings, responses: {'200': {description: Settings}}}
+    post: {summary: Validate nonsecret settings and save locally, responses: {'200': {description: Saved}, '422': {description: Invalid or secret-like}}}
+  /api/healthz:
+    get: {summary: Process liveness, responses: {'200': {description: Alive}}}
+  /api/readyz:
+    get: {summary: Local database readiness without network, responses: {'200': {description: Ready}, '503': {description: Unavailable}}}
+  /api/heartbeat:
+    get: {summary: Last successful collector heartbeat, responses: {'200': {description: Heartbeat}}}
+  /api/status.json:
+    get: {summary: Ninety-day observed checks and incidents, responses: {'200': {description: Status}}}
+  /api/status.svg:
+    get: {summary: Self-contained monitor badge, responses: {'200': {description: SVG}}}
+  /api/status/atom.xml:
+    get: {summary: Recorded incident events, responses: {'200': {description: Atom}}}
+  /api/delistings:
+    get: {summary: Dated expiry and delisting dispositions, responses: {'200': {description: Events}}}
+  /api/suggestions:
+    get: {summary: Curated seed categories with review scope, responses: {'200': {description: Suggestions}}}
+  /api/watches/feed.xml:
+    get: {summary: Aggregated feed over consented persisted watches, responses: {'200': {description: RSS}}}
+  /api/cache/{source}:
+    get: {summary: Cached source read with no collection, responses: {'200': {description: Valid cache}, '202': {description: Checking and retry delay}}}
+  /api/tagged-deals:
+    get: {summary: Filter by recorded tag score, responses: {'200': {description: Deals}}}
+  /mcp:
+    post: {summary: Shared JSON-RPC handler over HTTP, responses: {'200': {description: JSON-RPC response}, '202': {description: Notification accepted}}}

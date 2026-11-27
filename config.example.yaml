@@ -1,0 +1,223 @@
+# Copy to config.yaml. All paths are relative to the working directory.
+database: megadeal.db
+# Optional; blank means rate-limited anonymous Openverse mode. Never commit real keys.
+openverse_api_key: ""
+pexels_api_key: ""
+pixabay_api_key: ""
+unsplash_api_key: ""
+freesound_token: ""
+google_fonts_api_key: ""
+opds_root: data/catalog-src
+media_preview_root: data/previews
+# Time between polls, in seconds; must be a positive integer.
+poll_interval_seconds: 600
+# Active deals expire after this many days without being seen again.
+expire_days: 14
+# Only store classified deals scoring at least this value (0..100).
+min_score: 0
+
+# Conservative push preference: real-name > card > email-only > unknown.
+# The persisted UI toggle overrides this default; other deals stay visible, dimmed.
+email_only: true
+# Auto-claim/auto-enroll is OFF unless BOTH flags are true. It applies only to
+# the user's own account and carries a disclaimer. No auto-claim exists yet —
+# the claim endpoint is manual-only; these flags are the fence for any future one.
+auto_claim: false
+auto_claim_disclaimer_ack: false
+# UTC HH:MM-HH:MM; empty string disables quiet hours. Critical Bark can bypass.
+quiet_hours: "23:00-07:00"
+
+# Informational defaults only. The optional LLM client reads ONLY environment:
+# MEGADEAL_LLM_BASE_URL, MEGADEAL_LLM_API_KEY, MEGADEAL_LLM_MODEL.
+# Never put an API key in this file; model labels are not verified.
+llm:
+  base_url: ""
+  model: gpt-4o-mini
+
+notify:
+  enabled: true
+  min_score: 70
+  # ntfy is the simplest target. Opt in to your own topic before enabling push.
+  # Example: ["ntfy://ntfy.sh/your-private-topic"]
+  # tgbot://TOKEN_ENV_NAME/CHAT_ENV_NAME and bark://host/KEY_ENV_NAME
+  # refer to environment variable NAMES, never credentials in YAML.
+  # webhook://https://your-host/path is supported (no credentials in the URL).
+  targets: []
+  events:
+    new_high_value: true
+    trial_expiring: true
+    source_down: true
+    watch_new: true
+    watch_retracted: true
+  # Clamped to 3..5; total across all sections, never per section.
+  digest_max_items: 5
+  digest_sections:
+    - title: "Today's best"
+      # category: ai
+      # min_score: 80
+      # email_only: true
+
+price_rules:
+  - name: cheap yearly VPS
+    period: yearly
+    max_price: 100
+    min_traffic_gb: 500
+    currency: CNY
+    # region: 香港
+
+trial_reminder_days_before: [7, 3, 1]
+# Zero-kept-hit keywords in the last 30 days appear in disposition stats.
+watch_keywords: []
+# Last-good daily JSON snapshots; failed or empty polls preserve prior files.
+snapshot_path: data/snapshots
+
+# Watch examples are documentation only: YAML does not create watches.
+# POST /api/watches/validate first; then, with explicit consent, POST /api/watches
+# with that exact spec + validation_id + consent: true (receipt lasts one hour).
+# {name: Headphones, keywords: [headphones], target_price: 100,
+#  trigger: price_below, channel: webhook}
+# Channels select existing notify targets/kinds; no per-watch credentials.
+
+sources:
+  # Direct Linux Do requests are Cloudflare-blocked from datacenter IPs.
+  # Jina Reader proxies the welfare RSS. No API key is required.
+  - name: Linux Do Welfare
+    kind: linuxdo_jina
+    url: https://r.jina.ai/https://linux.do/c/welfare/36.rss
+    enabled: true
+  - name: V2EX Promotions
+    kind: v2ex_rss
+    url: https://www.v2ex.com/feed/promotions.xml
+    enabled: true
+  - name: V2EX Hot
+    kind: v2ex_api
+    url: https://www.v2ex.com/api/topics/hot.json
+    enabled: true
+  - name: V2EX Latest
+    kind: v2ex_api
+    url: https://www.v2ex.com/api/topics/latest.json
+    enabled: true
+  - name: NodeSeek
+    kind: rss
+    url: https://rss.nodeseek.com/
+    enabled: true
+  # Cloudflare challenges are reported and skipped cleanly.
+  - name: linux.sb
+    kind: linuxsb
+    url: https://linux.sb/
+    enabled: true
+  - name: Reddit Freebies
+    kind: reddit_json
+    url: https://www.reddit.com/r/freebies/.json
+    enabled: false
+  - name: Reddit Deals
+    kind: reddit_json
+    url: https://www.reddit.com/r/deals/.json
+    enabled: false
+  - name: Reddit PaidForFree
+    kind: reddit_json
+    url: https://www.reddit.com/r/PaidForFree/.json
+    enabled: false
+  # Public guest pages only. Replace the full URL; 403/429/empty fail cleanly.
+  - name: FxTwitter
+    kind: fxtwitter
+    url: https://fxtwitter.com/example/status/123
+    enabled: false
+  - name: GitHub Trending
+    kind: github_trending
+    url: https://github.com/trending
+    enabled: false
+  # Your RSSHub base: https://your-rsshub.example.test — replace it yourself.
+  # Full URL only; there is no base interpolation or built-in RSSHub host.
+  - name: RSSHub SMZDM keyword recipe
+    kind: rsshub
+    url: https://your-rsshub.example.test/smzdm/keyword/headphones
+    enabled: false
+  - name: Telegram public channel RSS recipe
+    kind: rss
+    url: https://your-rsshub.example.test/telegram/channel/channel_name
+    enabled: false
+  # Query shapes are documentation only; no public URL means not configured.
+  - name: Pepper public feed
+    kind: pepper_monitor
+    url: ""
+    enabled: false
+    # Optional known public-feed query/version values supplied by the operator.
+    # Rotation on 403 is bounded and backed off; no immediate retry.
+    # query_ids: [known_old_id, known_new_id]
+    # version_headers: [{X-API-Version: "1"}, {X-API-Version: "2"}]
+  # Supply a public RSS/Atom feed; no login or HTML scraping.
+  - name: HotUKDeals public feed
+    kind: hotukdeals
+    url: https://www.hotukdeals.com/rss/tag/freebies
+    enabled: true
+  - name: Slickdeals RSS recipe
+    kind: rss
+    url: https://slickdeals.net/newsearch.php?mode=frontpage&searcharea=deals&searchin=first&rss=1
+    enabled: false
+  - name: OzBargain RSS recipe
+    kind: rss
+    url: https://www.ozbargain.com.au/deals/feed
+    enabled: false
+  - name: old.reddit RSS recipe
+    kind: rss
+    url: https://old.reddit.com/r/freebies/.rss
+    enabled: false
+  # Verified live 2026-11-27: public JSON, no key, no login. Giveaways only
+  # (live promo offer, price 0, real list price, real page slug).
+  - name: Epic Games free games
+    kind: epic_free_games
+    url: https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US
+    enabled: true
+  # Verified live 2026-11-27: public JSON, no key. Needs a descriptive
+  # User-Agent (the plain megadeal UA is sent). A valid [] means "no free
+  # Steam deal right now", not a parse failure.
+  - name: CheapShark free Steam deals
+    kind: cheapshark_free
+    url: https://www.cheapshark.com/api/1.0/deals?storeID=1&upperPrice=0
+    enabled: true
+  # Verified live 2026-11-27: public JSON, no key. Only status == "Active".
+  - name: GamerPower giveaways
+    kind: gamerpower
+    url: https://www.gamerpower.com/api/giveaways
+    enabled: true
+  # Reviewed offline against the supplied feed (latest item 2026-11-26).
+  # Public RSS 2.0, no login; 24h window from pubDate. List price unknown.
+  - name: Giveaway of the Day
+    kind: giveawayoftheday
+    url: https://feeds.feedburner.com/giveawayoftheday/feed
+    enabled: true
+  # Public JSON API, no login; since window from source memory with 24h overlap.
+  # No catalog-date field; list price unknown. Permanently free audiobooks.
+  - name: LibriVox new audiobooks
+    kind: librivox
+    url: https://librivox.org/api/feed/audiobooks/
+    enabled: true
+  # Newest-games RSS; price filter keeps $0 only, list price unknown.
+  # Bracketed (DEMO)/[DEMO] titles excluded. Permanently free games.
+  - name: itch.io new free games
+    kind: itchio
+    url: https://itch.io/games/newest.xml
+    enabled: true
+
+# Optional generic RSS/Atom feeds. Names must be unique across both lists.
+# Each entry has name and an HTTP(S) url, and optionally enabled: false.
+rss_feeds: []
+
+# Batch C: nonsecret settings only. All webhook URLs/tokens belong in env.
+reminder_time: "09:00"
+timezone: Asia/Shanghai
+trial_reminder_repeat_days: 1
+reminder_targets: {}
+# Example: discord: {url_env: MEGADEAL_DISCORD_WEBHOOK}
+# reminder_targets provides Telegram, Notifyx, webhook, WeCom, DingTalk,
+# email (SMTP config required), Bark, ServerChan, Discord and PushPlus adapters.
+daily_digest_enabled: false
+blocked_words: []
+activity_retention_hours: 72
+max_watches: 50
+ttl_seconds: {prices: 300, history: 86400, feeds: 600}
+source_intervals: {}
+source_limits: {}
+time_between_checks: 2
+api_require_token: false

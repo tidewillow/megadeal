@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>megadeal</title></head>
+<body>
+  <h1>megadeal</h1>
+  <p id="status" role="status">Loading stored local data…</p>
+  <p id="tab-url"></p>
+  <section><h2>Stored verdict</h2><pre id="verdict"></pre></section>
+  <section><h2>Coupons</h2><p>No affiliate relationship. Expired codes remain marked Expired.</p><ul id="coupons"></ul>
+    <form id="best-form"><label>Cart total <input id="cart-total" type="number" min="0" step="0.01" required></label>
+      <label>Category (optional) <input id="category"></label><button id="best-button" disabled>Try best code</button></form>
+    <p id="best-result"></p><p>paste this code yourself at checkout — nothing is auto-filled</p>
+  </section>
+  <section><h2>Voucher reminders</h2><label>Days ahead <input id="days-ahead" type="number" min="1" max="30" value="7"></label>
+    <button id="refresh-reminders" type="button" disabled>Refresh reminders</button><p id="heads-up"></p><ul id="reminders"></ul>
+  </section>
+  <section><h2>Free-game detections</h2><p>Watchers detect, humans grab. Manual account actions only.</p><ul id="free-games"></ul></section>
+  <p><a href="options.html" target="_blank" rel="noopener">API origin and token options</a></p>
+  <script src="popup.js"></script>
+</body>
+</html>

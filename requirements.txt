@@ -1,0 +1,7 @@
+requests
+PyYAML
+fastapi
+uvicorn
+cryptography==45.0.7
+pytest
+httpx

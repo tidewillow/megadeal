@@ -1,0 +1,7 @@
+Endpoint                  Requests   p50 ms   p95 ms   max ms
+GET /api/deals                 200  1873.40  3112.81  3989.77
+GET /api/deals/1               200  1634.87  3192.14  3999.58
+GET /api/stats                 200  1788.40  3295.95  4378.98
+GET /deals                     200  1604.12  3089.64  4168.11
+POST /api/poll                   8  3208.04  3531.04  3531.04
+PASS: 808 requests; non-2xx=0; 5xx/transport=0; SQLite lock errors=0; honest source failures=8/8

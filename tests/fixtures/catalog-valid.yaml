@@ -1,0 +1,49 @@
+count: 1
+entries:
+- name: Offline fixture asset
+  category: media
+  url: https://assets.example.test/fixture
+  free_limit: Fixture only
+  quota:
+    kind: permanent
+    rpm: null
+    rpd: null
+    tpm: null
+    monthly: null
+    card_required: false
+    expiry: null
+  licence: CC0
+  licence_url: https://assets.example.test/license
+  attribution: No attribution required
+  terms: Test fixture, not a published catalog entry
+  evidence: This is a quoted test fixture, not vendor evidence.
+  verified: '2026-01-01'
+  status: active
+  free_status: free
+  cost_kind: free
+  year: 2026
+  free_evidence: This is a quoted test fixture, not vendor evidence.
+  last_verified: '2026-01-01'
+  verified_at: '2026-01-01'
+  provenance_url: https://assets.example.test/license
+  verified_against_official: '2026-01-01'
+  catch: Test fixture, not a published catalog entry
+  pinned_version: null
+  successor: null
+  capability:
+    auth: 'No'
+    https: true
+    cors: unknown
+    email_only: unknown
+    card_required: false
+    real_name_required: unknown
+  source: https://assets.example.test/fixture
+  version: license-policy-snapshot-2026-01-01
+  license: CC0
+  rights_reviewed: true
+  license_url: https://assets.example.test/license
+  what_you_get: Fixture only
+  how_to_get: Open the official resource and follow its current access/download steps
+    manually.
+  requires: Review per-asset rights and current provider terms; unrecorded requirements
+    remain unknown.

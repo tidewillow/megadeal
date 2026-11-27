@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Offers</title>
+<item><title>Gemini 免费领取</title><link>https://offers.example.test/ai?utm_source=feed</link>
+<pubDate>Wed, 25 Nov 2026 10:00:00 GMT</pubDate><description><![CDATA[<p>Free AI access &amp; tools</p>]]></description></item>
+<item><title>Steam coupon</title><link>/t/game</link><description>Discount on games</description></item>
+<item><title>Unsafe link</title><link>javascript:alert(1)</link></item>
+</channel></rss>

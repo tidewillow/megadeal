@@ -1,0 +1,1 @@
+{"version":1,"published":false,"skills":[{"name":"megadeal","description":"Local public-feed research and manual deal ledger","skill":"SKILL.md","docs":"llms.txt","mcp":{"command":"python","args":["-m","megadeal","--mcp"]}}]}

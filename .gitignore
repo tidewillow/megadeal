@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+*.db
+*.db-*
+*.db.*
+megadeal.db*
+.venv/
+*.egg-info/
+config.yaml
+.pytest_cache/
+build/
+dist/
+data/domains.json
+data/domains.json.bozuk-*
+data/state/
+data/previews/
+data/font-subsets/
+.pytest-tmp-c/
+# internal build/coordination artifacts, not part of the public repo
+.coord/
+CODEX_PROMPT*.md
+ROUND3_BACKLOG.md
+AGENTS.md
+data/
+docs/*profile*.json
+docs/round11-soak-log.jsonl

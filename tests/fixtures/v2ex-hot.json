@@ -1,0 +1,6 @@
+[
+  {"id": 101, "title": "Gemini free access", "url": "https://www.v2ex.com/t/101#reply", "created": 1795600800, "content": "Free AI assistant"},
+  {"id": 102, "title": "Ordinary discussion", "created": 1795600900, "content": "A general conversation"},
+  {"id": 103, "title": "Steam discount", "url": "javascript:alert(1)", "created": 1795601000},
+  {"id": null, "title": "Invalid record"}
+]

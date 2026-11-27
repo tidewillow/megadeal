@@ -1,0 +1,9 @@
+count: 2
+entries:
+  - name: Known invalid fixture
+    category: media
+    url: https://assets.example.test/invalid
+    quota: {kind: unlimited}
+    licence: CC BY-NC
+    verified: '2999-01-01'
+    status: invalid

@@ -1,0 +1,933 @@
+openapi: 3.0.3
+info:
+  title: megadeal local REST API
+  version: 0.2.0
+  description: >-
+    Stored public offers, evidence and consent-gated watches. Bind to loopback;
+    this service has no remote authentication. Claims record manual actions.
+    MCP is a separate stdio process, not an HTTP endpoint. Health reads cached
+    run diagnostics; CLI --probe performs the explicit network diagnostic.
+servers:
+  - url: http://127.0.0.1:8000
+paths:
+  /api/deals:
+    get:
+      summary: Search stored deals
+      parameters:
+        - {name: q, in: query, schema: {type: string}}
+        - {name: category, in: query, schema: {type: string}}
+        - {name: source, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string}}
+        - {name: verdict, in: query, schema: {type: string}}
+        - {name: free_only, in: query, schema: {type: boolean, default: false}}
+        - {name: email_only, in: query, schema: {type: boolean}}
+        - {name: min_score, in: query, schema: {type: integer, minimum: 0, maximum: 100, default: 0}}
+        - {name: sort, in: query, schema: {type: string, enum: [date, score], default: date}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 50}}
+        - {name: offset, in: query, schema: {type: integer, minimum: 0, default: 0}}
+      responses:
+        '200': {$ref: '#/components/responses/DealList'}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /api/deals/{deal_id}:
+    parameters:
+      - {$ref: '#/components/parameters/DealId'}
+    get:
+      summary: Read a deal with recorded discount reference
+      responses:
+        '200': {$ref: '#/components/responses/Deal'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/deals/{deal_id}/history:
+    parameters:
+      - {$ref: '#/components/parameters/DealId'}
+    get:
+      summary: Read append-only price observations in chronological order
+      responses:
+        '200':
+          description: Recorded observations; empty array when none are recorded
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Observation'}}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      summary: Manually append a price observation without fetching a merchant
+      description: >-
+        Local same-origin dashboard action; refused in read-only mode. Appends
+        an observation at the current UTC time with source prefixed manual import.
+        This is user-supplied evidence, not live verification or a checkout test.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount: {type: number, minimum: 0}
+                currency: {type: string, nullable: true, pattern: '^[A-Za-z]{3}$'}
+                kind: {type: string, enum: [price, list_price, discount_pct], default: price}
+                source: {type: string, minLength: 1, maxLength: 500, default: user supplied}
+      responses:
+        '200':
+          description: Appended observation; no claim or merchant operation
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Observation'}
+        '403': {description: Read-only mode, non-local host or cross-origin request}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /api/deals/{deal_id}/claimed:
+    parameters:
+      - {$ref: '#/components/parameters/DealId'}
+    post:
+      summary: Set the local claimed flag; does not redeem an offer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [claimed], properties: {claimed: {type: boolean}}}
+      responses:
+        '200': {$ref: '#/components/responses/Deal'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /api/deals/{deal_id}/favorite:
+    parameters:
+      - {$ref: '#/components/parameters/DealId'}
+    post:
+      summary: Set the local favorite flag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [favorite], properties: {favorite: {type: boolean}}}
+      responses:
+        '200': {$ref: '#/components/responses/Deal'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /api/deals/{deal_id}/claim:
+    parameters:
+      - {$ref: '#/components/parameters/DealId'}
+    post:
+      summary: Record a manual claim into personal trials
+      description: Optional trial fields; no vendor registration, redemption or mail.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                claim_date: {type: string}
+                trial_end: {type: string}
+                renewal_date: {type: string}
+                price_after: {type: number, minimum: 0}
+                currency: {type: string}
+                email_used: {type: string}
+                cancel_url: {type: string, format: uri}
+                usage_manual: {type: string}
+                roi_note: {type: string}
+                inbox_provider: {type: string}
+                inbox_address: {type: string}
+                inbox_expiry_tier: {type: string, enum: [10min, 1h, 24h]}
+                inbox_auto_destroy: {type: boolean}
+                inbox_visibility: {type: string, enum: [public, private]}
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /api/deals/{deal_id}/verify:
+    parameters:
+      - {$ref: '#/components/parameters/DealId'}
+    post:
+      summary: Fetch the offer page and record evidence and price observations
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/sources:
+    get:
+      summary: List stored sources and last status
+      responses:
+        '200': {$ref: '#/components/responses/JsonArray'}
+  /api/sources/{name}/toggle:
+    parameters:
+      - {name: name, in: path, required: true, schema: {type: string}}
+    post:
+      summary: Toggle a stored source's enabled flag
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/poll:
+    post:
+      summary: Poll configured enabled public sources once
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+  /api/stats:
+    get:
+      summary: Read local deal and source counts
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+  /api/verticals:
+    get:
+      summary: List deterministic category ids and keyword sets
+      responses:
+        '200':
+          description: Verticals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, keywords]
+                  properties:
+                    id: {type: string}
+                    keywords: {type: array, items: {type: string}}
+  /api/health:
+    get:
+      summary: Read stored source doctor summaries without network probes
+      responses:
+        '200':
+          description: Health based on last runs and nonempty parse success rate
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  network_probed: {type: boolean, enum: [false]}
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: {type: string}
+                        health: {type: string, enum: [ok, degraded, broken]}
+                        parse_rate: {type: number, nullable: true}
+                        last_run: {type: object, nullable: true}
+                        error: {type: string, nullable: true}
+                        diagnosis: {type: string}
+                        memory: {type: object}
+  /api/catalog:
+    get:
+      summary: Read only catalog entries passing evidence and license gates
+      parameters:
+        - {name: category, in: query, schema: {type: string}}
+        - {name: card_required, in: query, schema: {type: boolean}}
+        - {name: kind, in: query, schema: {type: string}}
+      responses:
+        '200': {$ref: '#/components/responses/JsonArray'}
+  /api/catalog/routes:
+    get:
+      summary: Read media provider routing hints
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+  /api/catalog/validation:
+    get:
+      summary: Read catalog errors and excluded candidates
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+  /api/preferences/email-only:
+    post:
+      summary: Set the persisted email-only push preference
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [email_only], properties: {email_only: {type: boolean}}}
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /api/trials:
+    get:
+      summary: List personal manual-claim records
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [active, kept, cancelled, expired]}}
+        - {name: due_soon, in: query, schema: {type: boolean, default: false}}
+      responses:
+        '200': {$ref: '#/components/responses/JsonArray'}
+  /api/trials/{trial_id}/keep:
+    parameters:
+      - {$ref: '#/components/parameters/TrialId'}
+    post:
+      summary: Record a decision to keep a trial
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/trials/{trial_id}/cancel:
+    parameters:
+      - {$ref: '#/components/parameters/TrialId'}
+    post:
+      summary: Record a cancellation decision locally; does not cancel with vendor
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/trials/remind:
+    post:
+      summary: Check and deliver configured due reminders
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+  /api/dispositions:
+    get:
+      summary: Read auditable ingest and notification decisions
+      parameters:
+        - {name: fate, in: query, schema: {type: string}}
+        - {name: source, in: query, schema: {type: string}}
+        - {name: since, in: query, schema: {type: string}}
+      responses:
+        '200': {$ref: '#/components/responses/JsonArray'}
+  /api/reports:
+    get:
+      summary: Build a report; optional configured LLM overview can make a paid call
+      parameters:
+        - {name: period, in: query, schema: {type: string, enum: [daily, weekly, monthly], default: weekly}}
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+  /api/notify/test:
+    post:
+      summary: Send a real test through configured notify targets
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+  /api/digest:
+    get:
+      summary: Read today's digest JSON; no send or disposition writes
+      responses:
+        '200': {$ref: '#/components/responses/Digest'}
+  /api/digest/preview:
+    get:
+      summary: Read-only digest preview with rejection reasons
+      responses:
+        '200': {$ref: '#/components/responses/Digest'}
+  /api/digest/send:
+    post:
+      summary: Send the selected digest through configured targets
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+  /api/watches:
+    get:
+      summary: Read the single watch registry
+      responses:
+        '200':
+          description: Watches
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Watch'}}
+    post:
+      summary: Create a watch with explicit consent and a matching validation receipt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - {$ref: '#/components/schemas/WatchSpec'}
+                - type: object
+                  required: [consent, validation_id]
+                  properties:
+                    consent: {type: boolean, enum: [true]}
+                    validation_id: {type: string}
+      responses:
+        '201':
+          description: Created watch
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Watch'}
+        '422': {$ref: '#/components/responses/ConsentRequired'}
+  /api/watches/validate:
+    post:
+      summary: Read-only validation; creates no watch or database row
+      description: Receipt matches the normalized spec, expires after one hour and works across processes sharing the same DB.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WatchSpec'}
+      responses:
+        '200':
+          description: Validation result; errors are data and yield valid false
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [valid, validation_id, spec, errors, warnings]
+                properties:
+                  valid: {type: boolean}
+                  validation_id: {type: string, nullable: true}
+                  spec: {$ref: '#/components/schemas/WatchSpec'}
+                  errors: {type: array, items: {type: string}}
+                  warnings: {type: array, items: {type: string}}
+  /api/watches/{watch_id}:
+    parameters:
+      - {$ref: '#/components/parameters/WatchId'}
+    get:
+      summary: Read a watch
+      responses:
+        '200':
+          description: Watch
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Watch'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      summary: Delete a watch from the registry
+      responses:
+        '200':
+          description: Deleted id
+          content:
+            application/json:
+              schema: {type: object, properties: {deleted: {type: integer}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/watches/{watch_id}/atom:
+    parameters:
+      - {$ref: '#/components/parameters/WatchId'}
+    get:
+      summary: Atom feed of active matching deals and retraction tombstones
+      responses:
+        '200':
+          description: Atom XML
+          content:
+            application/atom+xml:
+              schema: {type: string}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/watches/{watch_id}/events:
+    parameters:
+      - {$ref: '#/components/parameters/WatchId'}
+    get:
+      summary: One-shot SSE snapshot of new/retracted events, heartbeat, then EOF
+      description: Reconnect and deduplicate stable event ids; this is not a live tail.
+      responses:
+        '200':
+          description: SSE frames with id, event and JSON data
+          content:
+            text/event-stream:
+              schema: {type: string}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/watches/{watch_id}/webhook-test:
+    parameters:
+      - {$ref: '#/components/parameters/WatchId'}
+    post:
+      summary: Send a real watch test through selected existing notify targets
+      description: Uses notify.py outbox, retries and quiet hours; no arbitrary destination URL accepted.
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/snapshots:
+    get:
+      summary: List published snapshot names and counts; never expose the database
+      responses:
+        '200': {$ref: '#/components/responses/JsonArray'}
+  /api/fingerprints/groups:
+    get:
+      summary: Group likely duplicate active offers while retaining every listing
+      responses:
+        '200':
+          description: All groups, including singletons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    key: {type: string}
+                    representative: {$ref: '#/components/schemas/Deal'}
+                    members: {type: array, items: {$ref: '#/components/schemas/Deal'}}
+  /api/verdict:
+    get:
+      summary: Read an existing verdict for a normalized URL without rescoring or fetching
+      description: >-
+        Matches canonical_url, clean_url or url after tracking removal and host
+        normalization. Fraud scores at least 0.7 mean suspicious; otherwise the
+        stored verdict is used. Unmatched URLs return unknown. Verification
+        dates over 30 days old remain visible with stale=true. Honest labels
+        require explicit boolean evidence, never an inferred checkout test.
+      security: [{extensionBearer: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ExtensionUrl'}
+      responses:
+        '200':
+          description: Stored verdict or an explicit unknown result
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ExtensionVerdict'}
+        '401': {$ref: '#/components/responses/ExtensionUnauthorized'}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /api/extension/coupons:
+    get:
+      summary: List vendor-published codes matching a known merchant host
+      description: >-
+        Unknown or ambiguous merchant hosts return an empty array. Includes
+        expired codes only with status=expired and expiry_label=Expired.
+        Unpublished sample codes and dead codes are excluded. Confidence,
+        recorded expiry and no-affiliate disclosure are retained.
+      security: [{extensionBearer: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ExtensionUrl'}
+      responses:
+        '200': {$ref: '#/components/responses/JsonArray'}
+        '401': {$ref: '#/components/responses/ExtensionUnauthorized'}
+  /api/extension/free-games:
+    get:
+      summary: Latest twenty stored free-game detections, manual account actions only
+      security: [{extensionBearer: []}]
+      responses:
+        '200':
+          description: Latest first_seen_at first; no account operation or remote recheck
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 20
+                items:
+                  type: object
+                  properties:
+                    provider: {type: string}
+                    game_id: {type: string}
+                    first_seen_at: {type: string, format: date-time}
+        '401': {$ref: '#/components/responses/ExtensionUnauthorized'}
+  /api/extension/best-code:
+    post:
+      summary: Calculate the best manual code by net saving using the existing coupon calculator
+      description: >-
+        No merchant request, form fill, submission or checkout. Codes with at
+        least five attempts and a success rate below 0.2 are excluded and listed
+        in excluded_dead. Minimums, category restrictions, expiry, caps and
+        extra costs apply. No stacking or currency conversion is assumed.
+      security: [{extensionBearer: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url, cart_total]
+              properties:
+                url: {type: string, format: uri}
+                cart_total: {type: number, minimum: 0, description: Must be finite; booleans and numeric strings are rejected}
+                category: {type: string, nullable: true}
+      responses:
+        '200':
+          description: Recommendation only; paste the code yourself at checkout
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManualCodePick'}
+        '401': {$ref: '#/components/responses/ExtensionUnauthorized'}
+        '403': {description: Public read-only deployments reject POST requests}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /api/extension/reminders:
+    get:
+      summary: Read unsnoozed vouchers expiring within a clamped window
+      description: >-
+        Expiry is expires_at or valid_until in the campaign JSON. Missing,
+        invalid and past expiry produce no reminder. Active one-day snoozes
+        are hidden. Response reports requested_days_ahead, days_ahead, clamped
+        and reminders with voucher_id, code, campaign_id, expires_at,
+        days_left (ceiling of remaining days) and snoozed=false.
+      security: [{extensionBearer: []}]
+      parameters:
+        - {$ref: '#/components/parameters/ReminderWindow'}
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+        '401': {$ref: '#/components/responses/ExtensionUnauthorized'}
+  /api/extension/reminders/{voucher_id}/snooze:
+    post:
+      summary: Persist a one-day snooze for a voucher
+      security: [{extensionBearer: []}]
+      parameters:
+        - {name: voucher_id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: voucher_id, snoozed=true and snoozed_until (24 hours after this request)
+        '401': {$ref: '#/components/responses/ExtensionUnauthorized'}
+        '403': {description: Read-only mode}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/extension/heads-up:
+    get:
+      summary: Due reminders matching an explicitly mentioned site host
+      description: >-
+        Matches campaign site, domain or merchant host, or a bounded host in
+        the campaign ID. Returns the same window metadata and reminders as
+        /api/extension/reminders. No substring match across unrelated hosts.
+      security: [{extensionBearer: []}]
+      parameters:
+        - {name: site, in: query, required: true, schema: {type: string}}
+        - {$ref: '#/components/parameters/ReminderWindow'}
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+        '401': {$ref: '#/components/responses/ExtensionUnauthorized'}
+  /api/extension/tokens:
+    post:
+      summary: Issue a browser extension install token once from the local dashboard
+      description: >-
+        No bearer required. Local dashboard host only; a supplied Origin must
+        match the dashboard. Response is no-store. Salted hashes only at rest.
+      responses:
+        '200':
+          description: token, shown_once=true, label=browser extension
+        '403': {description: Read-only mode, non-local host or cross-origin request}
+  /api/extension/tokens/revoke:
+    post:
+      summary: Delete the matching active hash and retain a salted revocation tombstone
+      description: Same local dashboard and same-origin boundary as issuance; no bearer required.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: {type: string}
+      responses:
+        '200': {description: 'revoked=true if an active hash was removed; otherwise false'}
+        '403': {description: Read-only mode, non-local host or cross-origin request}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /api/extension/token-status:
+    get:
+      summary: Check the current install token without any merchant request
+      security: [{extensionBearer: []}]
+      responses:
+        '200': {description: 'valid=true; Cache-Control no-store'}
+        '401':
+          description: 'valid=false and detail=token required or token revoked; Cache-Control no-store'
+  /api/tempmail/inboxes:
+    post:
+      summary: Opt into creating your own disposable inbox with provider failover
+      description: >-
+        Local same-origin dashboard action, without bearer authentication.
+        Free inboxes are public/shared; never use for sensitive mail or another
+        person's account. In-memory only; restart loses inboxes. GuerrillaMail
+        is the first live provider, mail.tm the second, and 1secmail the third.
+        No silent offline-stub fallback.
+        Responses contain no private provider capability and use no-store.
+      responses:
+        '200':
+          description: Disposable public/shared inbox, not a merchant registration
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DisposableInbox'}
+        '403': {description: Read-only mode, non-local host or cross-origin request}
+        '503': {description: All providers unavailable or unsupported; inspect cached health}
+  /api/tempmail/inboxes/{inbox_id}/messages:
+    parameters:
+      - {$ref: '#/components/parameters/InboxId'}
+    get:
+      summary: Fetch sanitized messages from your in-memory disposable inbox
+      description: >-
+        Local same-origin only and refused in read-only mode. Removes HTML,
+        hidden scripts and embedded instructions before returning subject,
+        sender or body text. No logging of bodies or codes; Cache-Control no-store.
+      responses:
+        '200':
+          description: Sanitized messages; empty array when none received
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/DisposableMessage'}}
+        '403': {description: Read-only mode, non-local host or cross-origin request}
+        '404': {description: Unknown inbox or inbox lost at restart}
+        '503': {description: Inbox provider unavailable; inspect cached health}
+  /api/tempmail/inboxes/{inbox_id}/wait-for-code:
+    parameters:
+      - {$ref: '#/components/parameters/InboxId'}
+    post:
+      summary: Poll your disposable inbox for a 4–8 digit verification code
+      description: >-
+        Local same-origin opt-in only; never submits the code anywhere.
+        Timeout is capped at 300 seconds; zero returns timeout immediately.
+        Transient provider failures update health and polling continues within
+        the timeout. Codes and message bodies are never logged; no-store response.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                timeout: {type: number, minimum: 0, default: 120, description: Values above 300 are clamped to 300}
+      responses:
+        '200':
+          description: A code with message_id/provider, or a normal timeout result
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - {type: object, required: [code, message_id, provider], properties: {code: {type: string}, message_id: {type: string}, provider: {type: string}}}
+                  - {type: object, required: [code, timed_out], properties: {code: {type: string, nullable: true}, timed_out: {type: boolean, enum: [true]}}}
+              examples:
+                timeout: {value: {code: null, timed_out: true}}
+        '403': {description: Read-only mode, non-local host or cross-origin request}
+        '404': {description: Unknown inbox or inbox lost at restart}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /api/tempmail/health:
+    get:
+      summary: Read cached per-provider operation health without a network probe
+      description: >-
+        Local same-origin only. Each provider maps to ok, last_error and
+        last_checked_at. Initially not checked; attempts update status. Errors
+        never expose raw exception messages, response bodies or credentials.
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+        '403': {description: Non-local host or cross-origin request}
+  /api/price-protection:
+    get:
+      summary: List recorded purchases with deal titles and purchase-based deadlines
+      responses:
+        '200': {$ref: '#/components/responses/JsonArray'}
+    post:
+      summary: Record or replace a purchase and start watching recorded prices
+      description: >-
+        Local same-origin dashboard action. Requires an existing deal and a
+        finite non-negative purchase price. Defaults purchase time to now,
+        currency to the deal currency (otherwise unknown), claim window to
+        30 days. Resets any previous drop/outcome for this deal. Never purchases,
+        enrolls or files anything. No currency conversion is performed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [deal_id, purchase_price]
+              properties:
+                deal_id: {type: integer, minimum: 1}
+                purchase_price: {type: number, minimum: 0}
+                purchased_at: {type: string, format: date-time, nullable: true}
+                currency: {type: string, nullable: true, pattern: '^[A-Za-z]{3}$'}
+                claim_deadline_days: {type: integer, minimum: 0, maximum: 36500, default: 30}
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+        '403': {description: Read-only mode, non-local host or cross-origin request}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /api/price-protection/check:
+    post:
+      summary: Compare purchases with latest recorded same-currency price observations
+      description: >-
+        Local same-origin action with no merchant requests. Only watching and
+        claimable rows are checked. Observations must be at or after purchase
+        and no later than now. Repeated unchanged drops return the same results
+        without another state change; a price rebound restores watching.
+        Drops contain deal_id, purchase_price, current_price, difference,
+        currency and manual_review=true. No filing or savings booking occurs.
+        Past deadlines remain visible for manual merchant-policy review.
+      responses:
+        '200': {$ref: '#/components/responses/JsonArray'}
+        '403': {description: Read-only mode, non-local host or cross-origin request}
+  /api/price-protection/{deal_id}/draft:
+    parameters:
+      - {$ref: '#/components/parameters/DealId'}
+    get:
+      summary: Read a MANUAL-REVIEW claim draft for a claimable purchase only
+      description: >-
+        Includes title, purchase/current price, difference, currency and recorded
+        same-currency price evidence (amount, observed_at, source, currency) from
+        purchase through now. Deadline is purchased_at + claim_deadline_days,
+        never today + window; deadline_passed warns without asserting eligibility.
+        Steps require opening the merchant page yourself, supplying receipt and
+        price evidence, keeping the reference and never sharing credentials.
+        Always manual_only=true and auto_filed=false. Nothing is ever submitted.
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {description: Purchase exists but is not claimable}
+  /api/price-protection/{deal_id}/status:
+    parameters:
+      - {$ref: '#/components/parameters/DealId'}
+    post:
+      summary: Record a user-reported outcome; never perform the merchant action
+      description: Local same-origin action; no approval or filing is inferred by the monitor.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: {type: string, enum: [filed, approved, denied, expired, watching]}
+      responses:
+        '200': {$ref: '#/components/responses/Json'}
+        '403': {description: Read-only mode, non-local host or cross-origin request}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Invalid'}
+components:
+  securitySchemes:
+    extensionBearer:
+      type: http
+      scheme: bearer
+      description: Revocable local install token; never send in a URL
+  parameters:
+    ExtensionUrl: {name: url, in: query, required: true, schema: {type: string, format: uri}}
+    ReminderWindow:
+      name: days_ahead
+      in: query
+      schema: {type: integer, default: 7}
+      description: Clamped to 1..30; the result records the requested value and clamp flag
+    DealId: {name: deal_id, in: path, required: true, schema: {type: integer}}
+    WatchId: {name: watch_id, in: path, required: true, schema: {type: integer}}
+    TrialId: {name: trial_id, in: path, required: true, schema: {type: integer}}
+    InboxId: {name: inbox_id, in: path, required: true, schema: {type: string}, description: In-memory public handle, never a provider credential}
+  schemas:
+    DisposableInbox:
+      type: object
+      required: [inbox_id, address, provider]
+      properties:
+        inbox_id: {type: string}
+        address: {type: string}
+        provider: {type: string}
+    DisposableMessage:
+      type: object
+      properties:
+        id: {type: string}
+        subject: {type: string}
+        from: {type: string}
+        received_at: {type: string, format: date-time, nullable: true}
+        body_text: {type: string}
+    ExtensionVerdict:
+      type: object
+      properties:
+        url: {type: string}
+        matched: {type: boolean}
+        verdict: {type: string, enum: [genuinely_free, cheapest_ever, usually_free, suspicious, unknown]}
+        score: {type: integer, nullable: true}
+        score_breakdown: {type: object, nullable: true, additionalProperties: true}
+        fraud_score: {type: number, nullable: true}
+        evidence: {type: string, description: Sanitized stored quote}
+        verified_at: {type: string, nullable: true}
+        last_checked: {type: string, nullable: true}
+        stale: {type: boolean}
+        honest_labels:
+          type: object
+          properties:
+            official_page_seen: {type: boolean}
+            tested_at_checkout: {type: boolean}
+            community_reported: {type: boolean}
+        price: {type: number, nullable: true}
+        currency: {type: string, nullable: true}
+    ManualCodePick:
+      type: object
+      properties:
+        code: {type: string, nullable: true}
+        headline_percent: {type: number, nullable: true, description: Headline percent only; never net saving}
+        net_saving: {type: number}
+        effective_price: {type: number}
+        currency: {type: string, nullable: true}
+        excluded_dead: {type: array, items: {type: string}}
+        reason: {type: string}
+        manual_only: {type: boolean, enum: [true]}
+        disclaimer: {type: string, example: 'Paste the code yourself at checkout; megadeal never auto-fills or submits checkout forms.'}
+        affiliate_disclosure: {type: string, enum: [no affiliate relationship]}
+    Deal:
+      type: object
+      required: [id, title, url, source, status, discount_reference, discount_reference_reason]
+      properties:
+        id: {type: integer}
+        title: {type: string}
+        url: {type: string, format: uri}
+        source: {type: string}
+        category: {type: string}
+        score: {type: integer}
+        status: {type: string, enum: [new, active, expired, dead]}
+        price: {type: number, nullable: true}
+        currency: {type: string, nullable: true}
+        fingerprint: {type: string}
+        discount_reference:
+          type: object
+          nullable: true
+          description: Recorded same-currency baseline plus current_observation_id; null when unavailable.
+          additionalProperties: true
+        discount_reference_reason: {type: string, nullable: true, example: no baseline recorded}
+      additionalProperties: true
+    Observation:
+      type: object
+      properties:
+        id: {type: integer}
+        deal_id: {type: integer}
+        amount: {type: number}
+        currency: {type: string, nullable: true}
+        kind: {type: string, enum: [price, list_price, discount_pct]}
+        observed_at: {type: string, format: date-time}
+        source: {type: string}
+    WatchSpec:
+      type: object
+      required: [keywords]
+      properties:
+        name: {type: string, default: Watch}
+        keywords: {type: array, minItems: 1, items: {type: string}}
+        target_price: {type: number, minimum: 0, nullable: true}
+        trigger: {type: string, enum: [new, price_below], default: new}
+        channel: {type: string, default: all}
+    Watch:
+      allOf:
+        - {$ref: '#/components/schemas/WatchSpec'}
+        - type: object
+          properties:
+            id: {type: integer}
+            created_at: {type: string, format: date-time}
+            consent_at: {type: string, format: date-time}
+            status: {type: string, enum: [active]}
+    Error:
+      type: object
+      properties:
+        detail:
+          oneOf:
+            - {type: string}
+            - {type: array, items: {type: object}}
+  responses:
+    ExtensionUnauthorized:
+      description: Missing or invalid bearer says token required; revoked bearer says token revoked
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          examples:
+            required: {value: {detail: token required}}
+            revoked: {value: {detail: token revoked}}
+    Json:
+      description: JSON object
+      content:
+        application/json:
+          schema: {type: object, additionalProperties: true}
+    JsonArray:
+      description: JSON array
+      content:
+        application/json:
+          schema: {type: array, items: {type: object, additionalProperties: true}}
+    Deal:
+      description: Stored deal with explicit discount evidence status
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Deal'}
+    DealList:
+      description: Stored deals
+      content:
+        application/json:
+          schema: {type: array, items: {$ref: '#/components/schemas/Deal'}}
+    Digest:
+      description: Selected sections and rejection reasons
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              generated_at: {type: string, format: date-time}
+              sections:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    title: {type: string}
+                    items: {type: array, items: {$ref: '#/components/schemas/Deal'}}
+              rejected: {type: array, items: {type: object, properties: {title: {type: string}, reason: {type: string}}}}
+    NotFound:
+      description: Unknown id
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {detail: Watch not found}
+    Invalid:
+      description: Invalid JSON fields or parameters
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    ConsentRequired:
+      description: Both explicit consent and a matching validation receipt are required
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {detail: consent + validation required}

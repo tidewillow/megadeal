@@ -1,0 +1,363 @@
+{
+  "generated_at": "2026-11-27T11:16:19.360485+00:00",
+  "workload": {
+    "readers": 32,
+    "requests_per_reader": 25,
+    "reads_per_run": 800,
+    "reads_per_endpoint_per_run": 200,
+    "polls_per_run": 8,
+    "requests_per_run": 808,
+    "endpoints": [
+      "GET /api/deals",
+      "GET /api/deals/1",
+      "GET /api/stats",
+      "GET /deals",
+      "POST /api/poll"
+    ],
+    "warmup_runs": 1,
+    "measured_runs": 5,
+    "connections": "one persistent http.client.HTTPConnection per worker thread per run"
+  },
+  "run_count": 5,
+  "baseline": {
+    "GET /api/deals": {
+      "p50_ms": 54.38,
+      "p95_ms": 136.13,
+      "per_run_p50_ms": [
+        57.58,
+        64.53,
+        52.81,
+        54.38,
+        54.06
+      ],
+      "per_run_p95_ms": [
+        108.57,
+        170.0,
+        153.82,
+        136.13,
+        117.29
+      ],
+      "p50_spread_ms": [
+        52.81,
+        64.53
+      ],
+      "p95_spread_ms": [
+        108.57,
+        170.0
+      ]
+    },
+    "GET /api/deals/1": {
+      "p50_ms": 53.79,
+      "p95_ms": 127.95,
+      "per_run_p50_ms": [
+        58.09,
+        64.96,
+        52.8,
+        53.47,
+        53.79
+      ],
+      "per_run_p95_ms": [
+        127.95,
+        156.48,
+        181.31,
+        110.63,
+        103.19
+      ],
+      "p50_spread_ms": [
+        52.8,
+        64.96
+      ],
+      "p95_spread_ms": [
+        103.19,
+        181.31
+      ]
+    },
+    "GET /api/stats": {
+      "p50_ms": 54.29,
+      "p95_ms": 145.58,
+      "per_run_p50_ms": [
+        57.82,
+        64.79,
+        51.93,
+        54.05,
+        54.29
+      ],
+      "per_run_p95_ms": [
+        116.31,
+        173.89,
+        147.71,
+        110.2,
+        145.58
+      ],
+      "p50_spread_ms": [
+        51.93,
+        64.79
+      ],
+      "p95_spread_ms": [
+        110.2,
+        173.89
+      ]
+    },
+    "GET /deals": {
+      "p50_ms": 54.45,
+      "p95_ms": 145.81,
+      "per_run_p50_ms": [
+        58.71,
+        64.78,
+        52.84,
+        54.22,
+        54.45
+      ],
+      "per_run_p95_ms": [
+        129.33,
+        160.58,
+        175.17,
+        145.81,
+        130.33
+      ],
+      "p50_spread_ms": [
+        52.84,
+        64.78
+      ],
+      "p95_spread_ms": [
+        129.33,
+        175.17
+      ]
+    },
+    "POST /api/poll": {
+      "p50_ms": 119.39,
+      "p95_ms": 179.34,
+      "per_run_p50_ms": [
+        103.78,
+        152.65,
+        131.07,
+        102.32,
+        119.39
+      ],
+      "per_run_p95_ms": [
+        170.88,
+        246.04,
+        223.56,
+        179.34,
+        171.6
+      ],
+      "p50_spread_ms": [
+        102.32,
+        152.65
+      ],
+      "p95_spread_ms": [
+        170.88,
+        246.04
+      ]
+    }
+  },
+  "per_run": [
+    {
+      "requests": 808,
+      "non_2xx": 0,
+      "failures": 0,
+      "lock_errors": 0,
+      "polls": 8,
+      "poll_failures": 8,
+      "run": 1,
+      "endpoints": {
+        "GET /api/deals": {
+          "requests": 200,
+          "p50_ms": 57.57685299977311,
+          "p95_ms": 108.57393300011609,
+          "max_ms": 212.68819699980668
+        },
+        "GET /api/deals/1": {
+          "requests": 200,
+          "p50_ms": 58.0893430001197,
+          "p95_ms": 127.95400200002405,
+          "max_ms": 204.1658559996904
+        },
+        "GET /api/stats": {
+          "requests": 200,
+          "p50_ms": 57.81735399978061,
+          "p95_ms": 116.31302699970547,
+          "max_ms": 178.91608000036285
+        },
+        "GET /deals": {
+          "requests": 200,
+          "p50_ms": 58.714882000003854,
+          "p95_ms": 129.32730500006073,
+          "max_ms": 196.29928899985316
+        },
+        "POST /api/poll": {
+          "requests": 8,
+          "p50_ms": 103.77642699995704,
+          "p95_ms": 170.88079999984984,
+          "max_ms": 170.88079999984984
+        }
+      }
+    },
+    {
+      "requests": 808,
+      "non_2xx": 0,
+      "failures": 0,
+      "lock_errors": 0,
+      "polls": 8,
+      "poll_failures": 8,
+      "run": 2,
+      "endpoints": {
+        "GET /api/deals": {
+          "requests": 200,
+          "p50_ms": 64.52789400009351,
+          "p95_ms": 170.00136999968163,
+          "max_ms": 283.11597200035976
+        },
+        "GET /api/deals/1": {
+          "requests": 200,
+          "p50_ms": 64.96086399965861,
+          "p95_ms": 156.4768449998155,
+          "max_ms": 268.0343490001178
+        },
+        "GET /api/stats": {
+          "requests": 200,
+          "p50_ms": 64.7933320001357,
+          "p95_ms": 173.8920230000076,
+          "max_ms": 277.18886000002385
+        },
+        "GET /deals": {
+          "requests": 200,
+          "p50_ms": 64.78081300019767,
+          "p95_ms": 160.58424399989235,
+          "max_ms": 287.70206000035614
+        },
+        "POST /api/poll": {
+          "requests": 8,
+          "p50_ms": 152.64626099997258,
+          "p95_ms": 246.04394800007867,
+          "max_ms": 246.04394800007867
+        }
+      }
+    },
+    {
+      "requests": 808,
+      "non_2xx": 0,
+      "failures": 0,
+      "lock_errors": 0,
+      "polls": 8,
+      "poll_failures": 8,
+      "run": 3,
+      "endpoints": {
+        "GET /api/deals": {
+          "requests": 200,
+          "p50_ms": 52.80931200013583,
+          "p95_ms": 153.82473200043023,
+          "max_ms": 294.65095900013694
+        },
+        "GET /api/deals/1": {
+          "requests": 200,
+          "p50_ms": 52.79959700010295,
+          "p95_ms": 181.31302999972831,
+          "max_ms": 273.63412099975903
+        },
+        "GET /api/stats": {
+          "requests": 200,
+          "p50_ms": 51.92760799991447,
+          "p95_ms": 147.71025699974416,
+          "max_ms": 292.7042540000002
+        },
+        "GET /deals": {
+          "requests": 200,
+          "p50_ms": 52.836873999694944,
+          "p95_ms": 175.16997299981085,
+          "max_ms": 273.16831999996793
+        },
+        "POST /api/poll": {
+          "requests": 8,
+          "p50_ms": 131.06606699966505,
+          "p95_ms": 223.56212999966374,
+          "max_ms": 223.56212999966374
+        }
+      }
+    },
+    {
+      "requests": 808,
+      "non_2xx": 0,
+      "failures": 0,
+      "lock_errors": 0,
+      "polls": 8,
+      "poll_failures": 8,
+      "run": 4,
+      "endpoints": {
+        "GET /api/deals": {
+          "requests": 200,
+          "p50_ms": 54.37635499993121,
+          "p95_ms": 136.12976199965487,
+          "max_ms": 207.6193730003979
+        },
+        "GET /api/deals/1": {
+          "requests": 200,
+          "p50_ms": 53.46719999988636,
+          "p95_ms": 110.63238499991712,
+          "max_ms": 206.16966500028866
+        },
+        "GET /api/stats": {
+          "requests": 200,
+          "p50_ms": 54.046809999817924,
+          "p95_ms": 110.1954079999814,
+          "max_ms": 210.3859389999343
+        },
+        "GET /deals": {
+          "requests": 200,
+          "p50_ms": 54.21810799998639,
+          "p95_ms": 145.80745900002512,
+          "max_ms": 199.68810000000303
+        },
+        "POST /api/poll": {
+          "requests": 8,
+          "p50_ms": 102.31856700011122,
+          "p95_ms": 179.34119800020198,
+          "max_ms": 179.34119800020198
+        }
+      }
+    },
+    {
+      "requests": 808,
+      "non_2xx": 0,
+      "failures": 0,
+      "lock_errors": 0,
+      "polls": 8,
+      "poll_failures": 8,
+      "run": 5,
+      "endpoints": {
+        "GET /api/deals": {
+          "requests": 200,
+          "p50_ms": 54.05801799997789,
+          "p95_ms": 117.28537699991648,
+          "max_ms": 215.14427600004637
+        },
+        "GET /api/deals/1": {
+          "requests": 200,
+          "p50_ms": 53.79044499977681,
+          "p95_ms": 103.1901259998449,
+          "max_ms": 191.52826400022605
+        },
+        "GET /api/stats": {
+          "requests": 200,
+          "p50_ms": 54.294402999857994,
+          "p95_ms": 145.58209999995597,
+          "max_ms": 189.86295200011227
+        },
+        "GET /deals": {
+          "requests": 200,
+          "p50_ms": 54.45019599983425,
+          "p95_ms": 130.32639599987306,
+          "max_ms": 215.3165650001938
+        },
+        "POST /api/poll": {
+          "requests": 8,
+          "p50_ms": 119.39071999995576,
+          "p95_ms": 171.60326499970324,
+          "max_ms": 171.60326499970324
+        }
+      }
+    }
+  ],
+  "result": "PASS",
+  "notes": "Measured on a 1.5-shared-CPU VM with persistent client connections, one uncounted warm-up run and median-of-run quantiles. These numbers are a baseline on a quiet VM, not an SLA. tests/test_perf_baseline.py is an opt-in guard: it runs only when MEGADEAL_PERF_GUARD=1 is set, and it fails only when a short-run endpoint p50 exceeds 2x the baseline p50 recorded here; it skips an endpoint when that short run's own per-run p50 spread (max/min) exceeds 1.5 because the VM is too noisy to judge."
+}

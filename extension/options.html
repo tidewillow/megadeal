@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>megadeal options</title></head>
+<body>
+  <h1>megadeal options</h1>
+  <p>The API origin must match the single host permission in manifest.json. Change that entry and reload the extension before saving a different origin.</p>
+  <form id="settings"><p><label>API origin <input id="origin" type="url" value="http://127.0.0.1:8765" required></label></p>
+    <p><label>Install token <input id="token" type="password" autocomplete="off" required></label></p>
+    <button>Save and check status</button></form>
+  <button id="check-status" type="button">Check current token</button>
+  <p id="status" role="status"></p>
+  <p>Token and cached codes stay in chrome.storage.local in this Chrome profile. Nothing syncs. No analytics.</p>
+  <script src="options.js"></script>
+</body>
+</html>

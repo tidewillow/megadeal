@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Offers</title>
+<entry><title>Cloud credit trial</title><link rel="self" href="https://feeds.example.test/entry/1"/>
+<link rel="alternate" href="/offer/cloud"/><published>2026-11-25T11:00:00Z</published>
+<summary type="html">&lt;p&gt;Try cloud services&lt;/p&gt;</summary></entry>
+<entry><title>Domain promotion</title><link href="https://offers.example.test/domain"/>
+<updated>2026-11-24T09:00:00+00:00</updated><content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml">Domain coupon</div></content></entry>
+</feed>
